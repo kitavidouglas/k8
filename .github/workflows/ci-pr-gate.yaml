@@ -1,0 +1,43 @@
+name: Plane 0 — Cryptographic & Manifest PR Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-manifests:
+    name: Lint, Schema Validate & Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run yamllint
+        uses: ibiqlik/action-yamllint@v3
+        with:
+          config_file: .yamllint.yaml
+          file_or_dir: .
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com | tar xz
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Validate Kubernetes Schemas
+        run: |
+          find . -type f \( -name "*.yaml" -o -name "*.yml" \) \
+            -not -path "./.github/*" \
+            -not -name ".yamllint.yaml" \
+            -exec kubeconform -strict -summary {} +
+
+      - name: Run Trivy Misconfiguration Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          exit-code: '1'
+          severity: 'HIGH,CRITICAL'
