@@ -104,7 +104,7 @@ k8/
 
 ---
 
-## 5. Five-Horizon Execution Roadmap
-
-### Horizon I: Kernel Primitives & Scheduling Mechanics *(Active)*
+### Horizon I: Kernel Primitives & Scheduling Mechanics *(Completed)*
 * [x] **Cryptographic Trunk Governance:** Enforce branch protection rulesets on `main` requiring PR-gated merges.
+* [x] **Atomic Scheduling Primitive (`hello-pod.yaml`):** Deploy a `Guaranteed` QoS, rootless, digest-pinned Pod with `preStop` lifecycle drainage.
+* [x] **Automated PR Validation Gate:** Enforce `yamllint`, `kubeconform` schema validation, and `Trivy` misconfiguration scanning on every pull request.
